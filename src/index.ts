@@ -7,6 +7,7 @@ import type { RESTGetAPIUserResult } from "discord.js";
 
 import callbackRouter from "./api/callback.js";
 import guildsRouter from "./api/guilds.js";
+import loginRouter from "./api/login.js";
 
 declare module "express-session" {
     interface SessionData {
@@ -18,8 +19,9 @@ declare module "express-session" {
 config();
 
 const app = express();
-const port = 3000;
+const port = 5000;
 
+app.set('view engine', 'ejs');
 app.use(express.json());
 
 app.use(
@@ -40,6 +42,7 @@ app.get("/", (req, res) => {
   res.send("Hello World!");
 });
 
+app.use(loginRouter)
 app.use(callbackRouter);
 app.use(guildsRouter);
 

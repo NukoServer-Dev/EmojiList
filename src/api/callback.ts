@@ -23,8 +23,6 @@ callbackRouter.get('/api/callback', async ({ query, session }, res) => {
 			});
 			const oauthData = (await tokenResponseData.json()) as RESTPostOAuth2AccessTokenResult;
 
-			console.log(oauthData);
-
             if (oauthData.access_token) {
                 session.access_token = oauthData.access_token
 
@@ -38,6 +36,8 @@ callbackRouter.get('/api/callback', async ({ query, session }, res) => {
                 session.user = userData;
 
                 res.redirect("/guilds")
+            } else {
+                res.send("内部エラーが発生しました。");
             }
 		} catch (error) {
 			// NOTE: An unauthorized token will not throw an error

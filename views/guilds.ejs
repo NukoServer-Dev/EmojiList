@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmojiList | サーバーを選択</title>
+
+    <style>
+        body {
+            background-color: #313338;
+            color: white;
+        }
+
+        .user {
+            text-align: center;
+        }
+
+        .guilds {
+            text-align: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .guilds a {
+            width: 200px; 
+        }
+
+        .guilds a img {
+            width: 100px;
+            height: 100px;
+            border-radius: 100%;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="user">
+            <h1><%= userName %></h1>
+        </div>
+
+        <div class="guilds">
+            <% guilds.forEach((guild) => { %>
+                <a href="/guilds/<%= guild.id %>">
+                    <% if (guild.icon) { %>
+                        <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>">
+                    <% } else { %>
+                        <img src="https://cdn.discordapp.com/embed/avatars/0.png">
+                    <% } %>
+                    <h4><%= guild.name %></h4>
+                </a>
+            <% }) %>
+        </div>
+    </main>
+</body>
+</html>
