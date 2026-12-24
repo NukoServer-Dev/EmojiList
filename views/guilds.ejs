@@ -11,6 +11,10 @@
             color: white;
         }
 
+        main {
+            text-align: center;
+        }
+
         .user {
             text-align: center;
         }
@@ -20,10 +24,15 @@
             display: flex;
             flex-wrap: wrap;
             gap: 16px;
+            margin: 0 auto;
+            justify-content: center;
+            align-items: center;
         }
 
         .guilds a {
             width: 200px; 
+            color: white;
+            text-decoration: none;
         }
 
         .guilds a img {
@@ -39,16 +48,20 @@
             <h1><%= userName %></h1>
         </div>
 
+        <p>サーバーを選択してください。</p>
+
         <div class="guilds">
             <% guilds.forEach((guild) => { %>
-                <a href="/guilds/<%= guild.id %>">
-                    <% if (guild.icon) { %>
-                        <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>">
-                    <% } else { %>
-                        <img src="https://cdn.discordapp.com/embed/avatars/0.png">
-                    <% } %>
-                    <h4><%= guild.name %></h4>
-                </a>
+                <% if(guild.canManageGuild) { %>
+                    <a href="/guilds/<%= guild.id %>">
+                        <% if (guild.icon) { %>
+                            <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>">
+                        <% } else { %>
+                            <img src="https://cdn.discordapp.com/embed/avatars/0.png">
+                        <% } %>
+                        <h4><%= guild.name %></h4>
+                    </a>
+                <% } %>
             <% }) %>
         </div>
     </main>
