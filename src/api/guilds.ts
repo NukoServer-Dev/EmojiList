@@ -77,11 +77,11 @@ guildsRouter.get('/guilds/list', limiter, async ({ session, query }, res) => {
     try {
         const fetchGuild = await rest.get(Routes.guild(guild.id));
         if (!fetchGuild) {
-            res.redirect(`https://discord.com/oauth2/authorize?client_id=${process.env.DISCORD_CLIENT_ID}&guild_id=${guild.id}`)
+            res.redirect(`https://discord.com/oauth2/authorize?client_id=${process.env.DISCORD_CLIENT_ID}&guild_id=${guild.id}&response_type=code&redirect_uri=${process.env.BOT_INVITE_REDIRECT_URI}&scope=bot`)
             return;
         }
     } catch {
-        res.redirect(`https://discord.com/oauth2/authorize?client_id=${process.env.DISCORD_CLIENT_ID}&guild_id=${guild.id}`)
+        res.redirect(`https://discord.com/oauth2/authorize?client_id=${process.env.DISCORD_CLIENT_ID}&guild_id=${guild.id}&response_type=code&redirect_uri=${process.env.BOT_INVITE_REDIRECT_URI}&scope=bot`)
         return;
     }
 
