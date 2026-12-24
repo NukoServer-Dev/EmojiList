@@ -6,9 +6,9 @@ import { ButtonStyle, Colors, ComponentType } from "discord.js";
 
 config();
 
-const loginRouter = express.Router();
+const interactionRouter = express.Router();
 
-loginRouter.post(
+interactionRouter.post(
     "/api/interactions",
     express.raw({ type: "application/json" }),
     async (req, res) => {
@@ -19,7 +19,7 @@ loginRouter.post(
             return res.sendStatus(401);
         }
 
-        const body = req.body.toString("utf8");
+        const body = req.body;
 
         const valid = await verifyKey(
             body,
@@ -29,6 +29,7 @@ loginRouter.post(
         );
 
         if (!valid) {
+            console.log("検証失敗")
             return res.sendStatus(401);
         }
 
@@ -70,6 +71,13 @@ loginRouter.post(
                 return res.json({
                     type: 4,
                     data: {
+                        embeds: [
+                            new EmbedBuilder({
+                                title: "このBotを招待する",
+                                description: "以下のボタンから招待できます。",
+                                color: Colors.Green
+                            }).toJSON()
+                        ],
                         components: [
                             new ActionRowBuilder({
                                 components: [
@@ -91,4 +99,4 @@ loginRouter.post(
     }
 );
 
-export default loginRouter
+export default interactionRouter
