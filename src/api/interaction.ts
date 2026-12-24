@@ -49,8 +49,23 @@ interactionRouter.post(
                         embeds: [
                             new EmbedBuilder({
                                 title: "EmojiListの使い方",
-                                description: "このBotは、ダッシュボードから使用します。\nダッシュボードでログインし、\nサーバーを選択することで\n使用することができます。",
-                                color: Colors.Green
+                                description: "このBotは、ダッシュボードから使用します。",
+                                color: Colors.Green,
+                                footer: {
+                                    text: "ぬこぬこサーバー"
+                                },
+                                fields: [
+                                    {
+                                        name: "絵文字を一覧・ダンプする",
+                                        value: "「ダッシュボード」にログインし、\nサーバーを選択すると\n絵文字一覧を表示できます。",
+                                        inline: false
+                                    },
+                                    {
+                                        name: "その他コマンド",
+                                        value: "`/help`\n> このメッセージを表示します。\n`/invite`\n> このBotを招待します。",
+                                        inline: false
+                                    }
+                                ]
                             }).toJSON()
                         ],
                         components: [
@@ -59,6 +74,12 @@ interactionRouter.post(
                                     {
                                         label: "ダッシュボード",
                                         url: "https://emoji.nuko-server.xyz/api/login",
+                                        style: ButtonStyle.Link,
+                                        type: ComponentType.Button
+                                    },
+                                    {
+                                        label: "Webサイト",
+                                        url: "https://emoji.nuko-server.xyz",
                                         style: ButtonStyle.Link,
                                         type: ComponentType.Button
                                     }
@@ -75,7 +96,10 @@ interactionRouter.post(
                             new EmbedBuilder({
                                 title: "このBotを招待する",
                                 description: "以下のボタンから招待できます。",
-                                color: Colors.Green
+                                color: Colors.Green,
+                                footer: {
+                                    text: "ぬこぬこサーバー"
+                                }
                             }).toJSON()
                         ],
                         components: [
