@@ -40,6 +40,18 @@
             height: 100px;
             border-radius: 100%;
         }
+
+        .backbutton {
+            background-color: rgb(245, 71, 71);
+            color: white;
+            padding: 14px 25px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 15px;
+            transition: .2s;
+            margin-top: 20px;
+            text-decoration: none;
+        }
     </style>
 </head>
 <body>
@@ -48,12 +60,12 @@
             <h1><%= userName %></h1>
         </div>
 
-        <p>サーバーを選択してください。</p>
+        <p>サーバーを選択してください。</p><br/>
 
         <div class="guilds">
             <% guilds.forEach((guild) => { %>
                 <% if(guild.canManageGuild) { %>
-                    <a href="/guilds/<%= guild.id %>">
+                    <a href="/guilds/list?gid=<%= guild.id %>">
                         <% if (guild.icon) { %>
                             <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>">
                         <% } else { %>
@@ -64,6 +76,10 @@
                 <% } %>
             <% }) %>
         </div>
+
+        <br/><form method="post" action="/api/logout">
+            <button class="backbutton" type="submit">🔑ログアウト</button>
+        </form>
     </main>
 </body>
 </html>

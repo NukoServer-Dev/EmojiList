@@ -1,4 +1,3 @@
-import { REST } from "discord.js";
 import { config } from "dotenv";
 import express from "express";
 import session from "express-session";
@@ -39,7 +38,7 @@ app.use(
 );
 
 app.get("/", (req, res) => {
-  res.send("Hello World!");
+  res.render('index', { clientId: process.env.DISCORD_CLIENT_ID })
 });
 
 app.use(loginRouter)
