@@ -1,0 +1,32 @@
+{
+  "name": "emojilist",
+  "version": "1.0.0",
+  "description": "絵文字のリストを出力するDiscordBot",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NukoServer-Dev/EmojiList.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/NukoServer-Dev/EmojiList/issues"
+  },
+  "homepage": "https://github.com/NukoServer-Dev/EmojiList#readme",
+  "dependencies": {
+    "discord.js": "^14.29.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
+    "@types/node": "^26.6.12"
+  }
+}
