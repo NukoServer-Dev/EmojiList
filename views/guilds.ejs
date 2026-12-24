@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,80 +7,259 @@
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjdCMEYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1mYWNlLXNsaWdodGx5LXNtaWxpbmcgcHJldmlldy1pY29uIj48cGF0aCBkPSJNMTUgMTBWOSIvPjxwYXRoIGQ9Ik0xNi40NzIgMTVhNiA2IDAgMCAxLTguOTQzIDAiLz48cGF0aCBkPSJNOSAxMFY5Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiLz48L3N2Zz4=" sizes="any" type="image/svg+xml">
 
     <style>
+        :root {
+            --bg-main: #313338;
+            --bg-card: #2b2d31;
+            --bg-card-hover: #383a40;
+            --bg-input: #1e1f22;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-main: #f2f3f5;
+            --text-muted: #b5bac1;
+            --accent: #5865F2;
+            --danger: #da373c;
+            --danger-hover: #a1282c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #313338;
-            color: white;
+            margin: 0;
+            padding: 32px 20px 64px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
         }
 
         main {
-            text-align: center;
+            max-width: 1120px;
+            margin: 0 auto;
         }
 
         .user {
             text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .user h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.5rem, 3vw, 2.25rem);
+            font-weight: 700;
+        }
+
+        .user p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+        }
+
+        .search-input {
+            flex: 1 1 240px;
+            min-width: 180px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .stats {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            white-space: nowrap;
         }
 
         .guilds {
-            text-align: center;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+        }
+
+        .guild-card {
             display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            margin: 0 auto;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-        }
-
-        .guilds a {
-            width: 200px; 
-            color: white;
+            gap: 12px;
+            padding: 20px 14px 16px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            color: var(--text-main);
             text-decoration: none;
+            transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
         }
 
-        .guilds a img {
-            width: 100px;
-            height: 100px;
-            border-radius: 100%;
+        .guild-card:hover {
+            transform: translateY(-2px);
+            background-color: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .guild-card.is-hidden {
+            display: none;
+        }
+
+        .guild-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: var(--bg-input);
+        }
+
+        .guild-name {
+            margin: 0;
+            width: 100%;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 48px 16px;
+            color: var(--text-muted);
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            border: 1px dashed var(--border-subtle);
+        }
+
+        .empty-state.is-visible {
+            display: block;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 32px;
         }
 
         .backbutton {
-            background-color: rgb(245, 71, 71);
-            color: white;
-            padding: 14px 25px;
-            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: var(--danger);
+            color: #fff;
+            padding: 13px 24px;
+            border-radius: 8px;
             font-weight: 700;
-            font-size: 15px;
-            transition: .2s;
-            margin-top: 20px;
-            text-decoration: none;
+            font-size: 0.95rem;
+            transition: background-color 0.15s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .backbutton:hover {
+            background-color: var(--danger-hover);
         }
     </style>
 </head>
 <body>
+    <% const manageableGuilds = guilds.filter((g) => g.canManageGuild); %>
     <main>
-        <div class="user">
+        <header class="user">
             <h1><%= userName %></h1>
-        </div>
+            <p>絵文字を確認したいサーバーを選択してください（全 <%= manageableGuilds.length %> 件）</p>
+        </header>
 
-        <p>サーバーを選択してください。</p><br/>
+        <% if (manageableGuilds.length > 0) { %>
+            <section class="toolbar" aria-label="サーバーの絞り込み">
+                <input
+                    id="guildSearch"
+                    class="search-input"
+                    type="search"
+                    placeholder="サーバー名で検索..."
+                    autocomplete="off"
+                >
+                <div id="guildStats" class="stats">表示中: <%= manageableGuilds.length %> / <%= manageableGuilds.length %></div>
+            </section>
 
-        <div class="guilds">
-            <% guilds.forEach((guild) => { %>
-                <% if(guild.canManageGuild) { %>
-                    <a href="/guilds/list?gid=<%= guild.id %>">
-                        <% if (guild.icon) { %>
-                            <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>">
-                        <% } else { %>
-                            <img src="https://cdn.discordapp.com/embed/avatars/0.png">
-                        <% } %>
-                        <h4><%= guild.name %></h4>
+            <div class="guilds" id="guildList">
+                <% manageableGuilds.forEach((guild) => { %>
+                    <% const iconUrl = guild.icon
+                        ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.${guild.icon.startsWith("a_") ? "gif" : "png"}`
+                        : "https://cdn.discordapp.com/embed/avatars/0.png"; %>
+                    <a
+                        class="guild-card"
+                        href="/guilds/list?gid=<%= guild.id %>"
+                        data-name="<%= guild.name.toLowerCase() %>"
+                        title="<%= guild.name %>"
+                    >
+                        <img
+                            src="<%= iconUrl %>"
+                            alt="<%= guild.name %>"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                        <h4 class="guild-name"><%= guild.name %></h4>
                     </a>
-                <% } %>
-            <% }) %>
-        </div>
+                <% }) %>
+            </div>
 
-        <br/><form method="post" action="/api/logout">
-            <button class="backbutton" type="submit">🔑ログアウト</button>
-        </form>
+            <div id="emptyState" class="empty-state">
+                条件に一致するサーバーが見つかりませんでした。
+            </div>
+        <% } else { %>
+            <div class="empty-state is-visible">
+                管理可能なサーバーが見つかりませんでした。
+            </div>
+        <% } %>
+
+        <div class="actions">
+            <form method="post" action="/api/logout">
+                <button class="backbutton" type="submit">🔑 ログアウト</button>
+            </form>
+        </div>
     </main>
+
+    <% if (manageableGuilds.length > 0) { %>
+        <script>
+            const searchInput = document.getElementById("guildSearch");
+            const guildCards = Array.from(document.querySelectorAll(".guild-card"));
+            const guildStats = document.getElementById("guildStats");
+            const emptyState = document.getElementById("emptyState");
+
+            searchInput.addEventListener("input", () => {
+                const query = searchInput.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                for (const card of guildCards) {
+                    const name = card.dataset.name || "";
+                    const show = !query || name.includes(query);
+                    card.classList.toggle("is-hidden", !show);
+                    if (show) visibleCount++;
+                }
+
+                guildStats.textContent = `表示中: ${visibleCount} / ${guildCards.length}`;
+                emptyState.classList.toggle("is-visible", visibleCount === 0);
+            });
+        </script>
+    <% } %>
 </body>
 </html>

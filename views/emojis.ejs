@@ -1,157 +1,466 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EmojiList | 絵文字一覧</title>
+    <title><%= guildName %> | 絵文字一覧</title>
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjdCMEYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1mYWNlLXNsaWdodGx5LXNtaWxpbmcgcHJldmlldy1pY29uIj48cGF0aCBkPSJNMTUgMTBWOSIvPjxwYXRoIGQ9Ik0xNi40NzIgMTVhNiA2IDAgMCAxLTguOTQzIDAiLz48cGF0aCBkPSJNOSAxMFY5Ii8+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiLz48L3N2Zz4=" sizes="any" type="image/svg+xml">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <style>
+        :root {
+            --bg-main: #313338;
+            --bg-card: #2b2d31;
+            --bg-card-hover: #383a40;
+            --bg-input: #1e1f22;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-main: #f2f3f5;
+            --text-muted: #b5bac1;
+            --accent: #5865F2;
+            --accent-hover: #4752C4;
+            --danger: #da373c;
+            --danger-hover: #a1282c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #313338;
-            color: white;
+            margin: 0;
+            padding: 32px 20px 64px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
         }
 
         main {
-            text-align: center;
+            max-width: 1120px;
+            margin: 0 auto;
         }
 
         .guild {
             text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .guild h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.5rem, 3vw, 2.25rem);
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .guild p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            flex: 1 1 320px;
+        }
+
+        .search-input {
+            flex: 1 1 220px;
+            min-width: 180px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .segmented {
+            display: inline-flex;
+            background-color: var(--bg-input);
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent);
+            color: #fff;
+        }
+
+        .stats {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            white-space: nowrap;
         }
 
         .emojis {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+            gap: 14px;
+        }
+
+        .emoji-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 12px 14px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .emoji-card:hover {
+            transform: translateY(-2px);
+            background-color: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .emoji-card.is-hidden {
+            display: none;
+        }
+
+        .emoji-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background-color: rgba(88, 101, 242, 0.25);
+            color: #c9cfff;
+            letter-spacing: 0.04em;
+        }
+
+        .emoji-card img {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .emoji-name {
+            margin: 0;
+            width: 100%;
+            font-size: 0.875rem;
+            font-weight: 600;
             text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 48px 16px;
+            color: var(--text-muted);
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            border: 1px dashed var(--border-subtle);
+            margin-top: 8px;
+        }
+
+        .empty-state.is-visible {
+            display: block;
+        }
+
+        .actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 16px;
-            margin: 0 auto;
             justify-content: center;
-            align-items: center;
+            gap: 12px;
+            margin-top: 32px;
         }
 
-        .emojis a {
-            width: 200px; 
-            color: white;
-            text-decoration: none;
-        }
-
-        .emojis a img {
-            width: 100px;
-            height: 100px;
-            border-radius: 100%;
-        }
-
-        .backbutton {
-            background-color: rgb(245, 71, 71);
-            color: white;
-            padding: 14px 25px;
-            border-radius: 7px;
-            font-weight: 700;
-            font-size: 15px;
-            transition: .2s;
-            margin-top: 20px;
-            text-decoration: none;
-        }
-
+        .backbutton,
         .downloadbutton {
-            display: inline-block;
-            background-color: #5865F2;
-            color: white;
-            padding: 14px 25px;
-            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+            padding: 13px 24px;
+            border-radius: 8px;
             font-weight: 700;
-            font-size: 15px;
-            transition: .2s;
-            margin-top: 20px;
+            font-size: 0.95rem;
+            transition: background-color 0.15s, opacity 0.15s;
             text-decoration: none;
             border: none;
             cursor: pointer;
         }
 
+        .backbutton {
+            background-color: var(--danger);
+        }
+
+        .backbutton:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .downloadbutton {
+            background-color: var(--accent);
+        }
+
         .downloadbutton:hover {
-            background-color: #4752C4;
+            background-color: var(--accent-hover);
         }
 
         .downloadbutton:disabled {
-            opacity: 0.6;
+            opacity: 0.65;
             cursor: wait;
+        }
+
+        .status-message {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            min-height: 1.4em;
         }
     </style>
 </head>
 <body>
     <main>
-        <div class="guild">
+        <header class="guild">
             <h1><%= guildName %></h1>
-        </div>
+            <p><%= guildName %> の絵文字一覧（全 <%= emojis.length %> 件）</p>
+        </header>
 
-        <p><%= guildName %> の絵文字一覧を出力しました。</p><br/>
+        <section class="toolbar" aria-label="絵文字の絞り込み">
+            <div class="filters">
+                <input
+                    id="emojiSearch"
+                    class="search-input"
+                    type="search"
+                    placeholder="絵文字名で検索..."
+                    autocomplete="off"
+                >
+                <div class="segmented" role="group" aria-label="種別フィルタ">
+                    <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+                    <button type="button" class="filter-btn" data-filter="static">静止画</button>
+                    <button type="button" class="filter-btn" data-filter="animated">GIF</button>
+                </div>
+            </div>
+            <div id="emojiStats" class="stats">表示中: <%= emojis.length %> / <%= emojis.length %></div>
+        </section>
 
-        <div class="emojis">
+        <div class="emojis" id="emojiList">
             <% emojis.forEach((emoji) => { %>
-                <a href="https://cdn.discordapp.com/emojis/<%= emoji.id %>.png">
+                <% const ext = emoji.animated ? "gif" : "png"; %>
+                <% const url = `https://cdn.discordapp.com/emojis/${emoji.id}.${ext}`; %>
+                <a
+                    class="emoji-card"
+                    href="<%= url %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-name="<%= emoji.name.toLowerCase() %>"
+                    data-animated="<%= emoji.animated ? 'true' : 'false' %>"
+                    data-raw-name="<%= emoji.name %>"
+                    data-ext="<%= ext %>"
+                    title=":<%= emoji.name %>: を開く"
+                >
                     <% if (emoji.animated) { %>
-                        <img src="https://cdn.discordapp.com/emojis/<%= emoji.id %>.gif">
-                    <% } else { %>
-                        <img src="https://cdn.discordapp.com/emojis/<%= emoji.id %>.png">
+                        <span class="emoji-badge">GIF</span>
                     <% } %>
-                    <h4><%= emoji.name %></h4>
+                    <img
+                        src="<%= url %>"
+                        alt="<%= emoji.name %>"
+                        loading="lazy"
+                        decoding="async"
+                    >
+                    <h4 class="emoji-name">:<%= emoji.name %>:</h4>
                 </a>
             <% }) %>
-        </div><br/>
+        </div>
 
-        <a href="/guilds" class="backbutton">👈️戻る</a>
-        <button id="downloadZip" class="downloadbutton">
-            📦 ZIPで保存
-        </button>
+        <div id="emptyState" class="empty-state">
+            条件に一致する絵文字が見つかりませんでした。
+        </div>
+
+        <div class="actions">
+            <a href="/guilds" class="backbutton">👈️ 戻る</a>
+            <button type="button" id="downloadZip" class="downloadbutton">
+                📦 ZIPで保存
+            </button>
+        </div>
+
+        <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
     </main>
 
     <script>
+        const searchInput = document.getElementById("emojiSearch");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const emojiCards = Array.from(document.querySelectorAll(".emoji-card"));
+        const emojiStats = document.getElementById("emojiStats");
+        const emptyState = document.getElementById("emptyState");
         const downloadButton = document.getElementById("downloadZip");
+        const statusMessage = document.getElementById("statusMessage");
+
+        let activeFilter = "all";
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            for (const card of emojiCards) {
+                const name = card.dataset.name || "";
+                const isAnimated = card.dataset.animated === "true";
+
+                const matchesQuery = !query || name.includes(query);
+                const matchesType =
+                    activeFilter === "all" ||
+                    (activeFilter === "animated" && isAnimated) ||
+                    (activeFilter === "static" && !isAnimated);
+
+                const show = matchesQuery && matchesType;
+                card.classList.toggle("is-hidden", !show);
+                if (show) visibleCount++;
+            }
+
+            emojiStats.textContent = `表示中: ${visibleCount} / ${emojiCards.length}`;
+            emptyState.classList.toggle("is-visible", visibleCount === 0);
+        }
+
+        searchInput.addEventListener("input", applyFilters);
+
+        filterButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                filterButtons.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeFilter = btn.dataset.filter;
+                applyFilters();
+            });
+        });
+
+        function sanitizeFileName(name) {
+            return name.replace(/[\\/:*?"<>|]/g, "_").trim() || "emoji";
+        }
+
+        async function runWithConcurrency(items, limit, worker) {
+            const results = [];
+            let index = 0;
+
+            async function next() {
+                while (index < items.length) {
+                    const currentIndex = index++;
+                    results[currentIndex] = await worker(items[currentIndex], currentIndex);
+                }
+            }
+
+            const runners = Array.from({ length: Math.min(limit, items.length) }, next);
+            await Promise.all(runners);
+            return results;
+        }
 
         downloadButton.addEventListener("click", async () => {
+            const targetCards = emojiCards.filter((card) => !card.classList.contains("is-hidden"));
+
+            if (targetCards.length === 0) {
+                statusMessage.textContent = "保存対象の絵文字がありません。";
+                return;
+            }
+
             const zip = new JSZip();
-            const emojis = document.querySelectorAll(".emojis a");
+            const usedNames = new Map();
+            let failedCount = 0;
+            let completedCount = 0;
 
             downloadButton.disabled = true;
             downloadButton.textContent = "⏳ ZIPを作成中...";
+            statusMessage.textContent = `0 / ${targetCards.length} 件を取得中...`;
 
             try {
-                for (const emoji of emojis) {
-                    const img = emoji.querySelector("img");
-                    const url = img.src;
+                await runWithConcurrency(targetCards, 6, async (card) => {
+                    const url = card.href;
+                    const rawName = sanitizeFileName(card.dataset.rawName || "emoji");
+                    const ext = card.dataset.ext || "png";
 
-                    const response = await fetch(url);
+                    try {
+                        const response = await fetch(url);
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-                    if (!response.ok) {
-                        console.error("Failed:", url);
-                        continue;
+                        const blob = await response.blob();
+                        const baseKey = `${rawName}.${ext}`.toLowerCase();
+                        const count = usedNames.get(baseKey) || 0;
+                        usedNames.set(baseKey, count + 1);
+
+                        const fileName = count === 0 ? `${rawName}.${ext}` : `${rawName}_${count + 1}.${ext}`;
+                        zip.file(fileName, blob);
+                    } catch (err) {
+                        console.error("Failed:", url, err);
+                        failedCount++;
+                    } finally {
+                        completedCount++;
+                        statusMessage.textContent = `${completedCount} / ${targetCards.length} 件を処理中...`;
                     }
-
-                    const blob = await response.blob();
-
-                    const name = emoji.querySelector("h4").textContent;
-                    const extension = url.split(".").pop().split("?")[0];
-
-                    zip.file(`${name}.${extension}`, blob);
-                }
-
-                const content = await zip.generateAsync({
-                    type: "blob"
                 });
 
+                const addedFiles = Object.keys(zip.files).length;
+                if (addedFiles === 0) {
+                    statusMessage.textContent = "絵文字の取得に失敗したため、ZIPを作成できませんでした。";
+                    return;
+                }
+
+                statusMessage.textContent = "ZIPファイルを生成中...";
+                const content = await zip.generateAsync({ type: "blob" });
+
+                const safeGuild = sanitizeFileName(<%- JSON.stringify(String(guildName)) %>);
                 const link = document.createElement("a");
-                link.href = URL.createObjectURL(content);
-                link.download = "emojis.zip";
+                const objectUrl = URL.createObjectURL(content);
+                link.href = objectUrl;
+                link.download = `${safeGuild}_emojis.zip`;
+                document.body.appendChild(link);
                 link.click();
+                link.remove();
+                URL.revokeObjectURL(objectUrl);
 
-                URL.revokeObjectURL(link.href);
-
+                statusMessage.textContent =
+                    failedCount > 0
+                        ? `完了（${addedFiles}件保存、${failedCount}件失敗）。`
+                        : `完了。`;
             } catch (error) {
                 console.error(error);
-                alert("ZIPの作成に失敗しました。");
+                statusMessage.textContent = "ZIPの作成に失敗しました。";
             } finally {
                 downloadButton.disabled = false;
                 downloadButton.textContent = "📦 ZIPで保存";
