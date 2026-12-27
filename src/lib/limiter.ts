@@ -2,7 +2,7 @@ import { rateLimit } from "express-rate-limit";
 
 export const limiter = rateLimit({
     windowMs: 60 * 1000, // 1分間
-    limit: 10,           // 最大60リクエスト
+    limit: 10,           // 最大10リクエスト
     standardHeaders: true,
     legacyHeaders: false,
 

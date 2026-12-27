@@ -48,6 +48,10 @@ app.use(loginRouter);
 app.use(callbackRouter);
 app.use(guildsRouter);
 
+app.use((req, res) => {
+  res.status(404).render('notfound', { clientId: process.env.DISCORD_CLIENT_ID })
+});
+
 app.listen(port, () => {
   console.log(`http://localhost:${port}`);
 });
